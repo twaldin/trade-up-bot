@@ -27,7 +27,7 @@ export type ConsolePage =
 
 /** The retired `/preview` prefix maps onto the real route. */
 export function consoleTargetFor(pathname: string): string {
-  const target = pathname.replace(/^\/preview\/?/, "/");
+  const target = pathname.replace(/^\/preview\/*/, "/");
   return target === "" ? "/" : target;
 }
 

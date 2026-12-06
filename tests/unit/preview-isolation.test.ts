@@ -60,6 +60,8 @@ describe("console cutover", () => {
   it("redirects the retired preview prefix instead of serving it", () => {
     expect(appSource).toContain('path="/preview/*"');
     expect(appSource).toContain("RetiredPreviewPrefixRedirect");
+    expect(consoleTargetFor("/preview/faq")).toBe("/faq");
+    expect(consoleTargetFor("/preview//faq")).toBe("/faq");
     expect(consoleTargetFor("/preview/trade-ups")).toBe("/trade-ups");
     expect(consoleTargetFor("/preview/skins/ak-47-redline")).toBe("/skins/ak-47-redline");
     expect(consoleTargetFor("/preview")).toBe("/");
