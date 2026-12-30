@@ -1366,6 +1366,8 @@ registerCanonicalRedirectRoutes(app);
     });
     warmPublicBoardOnStartup();
     void materializeStaticHomepage();
+    // nginx serves the file as written, so counts baked only at startup stay wrong until the next deploy.
+    setInterval(() => void materializeStaticHomepage(), 30 * 60_000).unref();
 
     // Background cache warming: pre-populate Redis with heavy COUNT queries
     // so the first user request doesn't wait 8-10s for cold PG queries.

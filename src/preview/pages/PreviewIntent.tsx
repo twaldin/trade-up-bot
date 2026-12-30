@@ -97,7 +97,7 @@ function CountLine({ counts }: { counts: { active: number; profitable: number } 
   if (!counts) return null;
   return (
     <p>
-      {counts.active.toLocaleString("en-US")} active trade-ups, {counts.profitable.toLocaleString("en-US")} with positive expected profit after fees.
+      {counts.active.toLocaleString("en-US")} listing combinations tracked, {counts.profitable.toLocaleString("en-US")} separate trade-ups with positive expected profit after fees.
     </p>
   );
 }

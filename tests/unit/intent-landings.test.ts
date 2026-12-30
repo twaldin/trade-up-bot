@@ -118,8 +118,8 @@ describe("intent landing documents", () => {
     const bestDoc = renderIntentDocument(best, snapshot());
     expect(bestDoc.bodyHtml).toContain('href="/trade-ups/42"');
     expect(bestDoc.bodyHtml).toContain("+$2500.00");
-    expect(bestDoc.bodyHtml).toContain("1,200 active trade-ups");
-    expect(bestDoc.bodyHtml).toContain("340 with positive expected profit after fees");
+    expect(bestDoc.bodyHtml).toContain("1,200 listing combinations tracked");
+    expect(bestDoc.bodyHtml).toContain("340 separate trade-ups with positive expected profit after fees");
     const itemList = bestDoc.jsonLd.find((block) => block["@type"] === "ItemList");
     expect(itemList?.numberOfItems).toBe(2);
 
@@ -141,7 +141,7 @@ describe("intent landing documents", () => {
     const doc = renderIntentDocument(page, { active: null, profitable: null, top: [], byType: {} });
     expect(doc.bodyHtml).toContain("Gun tiers take 10 inputs");
     expect(doc.bodyHtml).toContain('href="/trade-ups/tiers/covert"');
-    expect(doc.bodyHtml).not.toContain("active trade-ups,");
+    expect(doc.bodyHtml).not.toContain("combinations tracked,");
     expect(doc.jsonLd.some((block) => block["@type"] === "ItemList")).toBe(false);
   });
 

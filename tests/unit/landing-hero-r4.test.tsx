@@ -124,7 +124,7 @@ describe("landing hero counts", () => {
       loading: false,
       statTiles: visibleLandingStatTiles(stats),
     });
-    expect(html).not.toContain("positive EV");
+    expect(html).not.toContain("profitable right now");
     expect(html).not.toContain(">1<");
     expect(html).not.toContain("1 profitable");
   });
@@ -133,8 +133,8 @@ describe("landing hero counts", () => {
     const html = heroHtml({
       loading: false,
       statTiles: [
-        { key: "total_trade_ups", label: "trade-ups", value: 10_001 },
-        { key: "profitable_trade_ups", label: "positive EV", value: 90_700 },
+        { key: "total_trade_ups", label: "combinations tracked", value: 10_001 },
+        { key: "profitable_trade_ups", label: "profitable right now", value: 90_700 },
         { key: "total_data_points", label: "data points", value: 2_405_119 },
       ],
     });

@@ -1,14 +1,36 @@
 import type pg from "pg";
+import { API_MAX_PER_COLLECTION_COMBO } from "./dn-diversity.js";
+import { keepListingDisjoint, loadListingIds } from "./listing-disjoint.js";
 
 /** Rows a visitor can still open: not sold, stale, or partial. */
 export const ACTIVE_TRADE_UP_COUNT_SQL =
-  "SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE profit_cents > 0)::int AS profitable FROM trade_ups WHERE listing_status = 'active' AND is_theoretical = false";
+  "SELECT COUNT(*)::int AS total FROM trade_ups WHERE listing_status = 'active' AND is_theoretical = false";
 
+/** Profitable rows in board order, with the board's cap per collection combo. */
+const PROFITABLE_CANDIDATES_SQL = `
+  SELECT id FROM (
+    SELECT id, trade_up_score,
+      ROW_NUMBER() OVER (PARTITION BY collection_names ORDER BY trade_up_score DESC NULLS LAST, id DESC) AS combo_rank
+    FROM trade_ups
+    WHERE listing_status = 'active' AND is_theoretical = false AND profit_cents > 0
+  ) ranked
+  WHERE combo_rank <= ${API_MAX_PER_COLLECTION_COMBO}
+  ORDER BY trade_up_score DESC NULLS LAST, id DESC`;
+
+/**
+ * `profitable` counts trade-ups a buyer could complete side by side. Thousands of
+ * profitable rows can be one listing set reshuffled, so rows that share a listing
+ * count once, the way the default board shows them.
+ */
 export async function loadActiveTradeUpCounts(pool: pg.Pool): Promise<{ total: number; profitable: number }> {
-  const { rows: [row] } = await pool.query<{ total: number; profitable: number }>(ACTIVE_TRADE_UP_COUNT_SQL);
+  const [{ rows: [row] }, { rows: candidates }] = await Promise.all([
+    pool.query<{ total: number }>(ACTIVE_TRADE_UP_COUNT_SQL),
+    pool.query<{ id: number }>(PROFITABLE_CANDIDATES_SQL),
+  ]);
+  const ids = candidates.map((candidate) => Number(candidate.id));
   return {
     total: Number(row?.total) || 0,
-    profitable: Number(row?.profitable) || 0,
+    profitable: keepListingDisjoint(ids, await loadListingIds(pool, ids), ids.length).length,
   };
 }
 
@@ -16,5 +38,6 @@ export async function loadActiveTradeUpCounts(pool: pg.Pool): Promise<{ total: n
 export function tradeUpsHubDescription(counts: { total: number; profitable: number }): string {
   const profitable = counts.profitable.toLocaleString("en-US");
   const total = counts.total.toLocaleString("en-US");
-  return `${profitable} CS2 trade-ups with positive expected profit after fees, of ${total} live contracts.`;
+  const noun = counts.profitable === 1 ? "CS2 trade-up" : "CS2 trade-ups";
+  return `${profitable} ${noun} with positive expected profit after fees right now, from ${total} listing combinations tracked.`;
 }
