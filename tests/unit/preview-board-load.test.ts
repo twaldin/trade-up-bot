@@ -116,6 +116,22 @@ function ports(overrides: Partial<Parameters<typeof loadBoardRows<Row>>[0]> = {}
   return { ports: base, rows, loading, facesReady };
 }
 
+describe("a filter change replaces the board", () => {
+  it("keeps a matching row that was already on screen, and still drops it when paging in", async () => {
+    const onScreen = [{ id: 1, outcomes: [] }];
+    const alreadyHave = (row: Row) => onScreen.some((have) => have.id === row.id);
+    const fetchRows = async () => ({ rows: [{ id: 1, outcomes: [] }, { id: 2, outcomes: [] }], isFree: true });
+
+    const replaced = ports({ alreadyHave, fetchRows });
+    await loadBoardRows(replaced.ports);
+    expect(replaced.rows.at(-1)?.map((row) => row.id)).toEqual([1, 2]);
+
+    const appended = ports({ alreadyHave, fetchRows, append: true });
+    await loadBoardRows(appended.ports);
+    expect(appended.rows.at(-1)?.map((row) => row.id)).toEqual([2]);
+  });
+});
+
 describe("preview board load order", () => {
   it("applies hydrated outcomes even when faces never resolve", async () => {
     const never = new Promise<void>(() => {});

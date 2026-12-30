@@ -71,7 +71,8 @@ export async function loadBoardRows<T>(ports: BoardLoadPorts<T>): Promise<void> 
     const { rows, isFree, total } = await ports.fetchRows();
     if (!live()) return;
     emit.isFree(isFree);
-    const fresh = ports.alreadyHave ? rows.filter((row) => !ports.alreadyHave!(row)) : rows;
+    // Page one replaces the board, so a row the old filters also showed must stay.
+    const fresh = append && ports.alreadyHave ? rows.filter((row) => !ports.alreadyHave!(row)) : rows;
     // A later page that repeats the cursor (same ids) cannot grow the list. Stop.
     if (append && rows.length > 0 && fresh.length === 0) emit.pageSize?.(0, total);
     else emit.pageSize?.(rows.length, total);
