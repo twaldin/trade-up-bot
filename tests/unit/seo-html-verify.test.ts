@@ -58,6 +58,12 @@ describe("static SEO HTML normalization", () => {
     expect(out).toContain("https://tradeupbot.app/");
   });
 
+  it("fails the build when the homepage was captured with the empty board state", () => {
+    const html = normalizePrerenderedHead("<!doctype html><html><head></head><body><p>No trade-ups to show right now.</p></body></html>", "/");
+    const messages = verifySeoHtml(expectedSeoRouteForPath("/")!, "index.html", html).map((issue) => issue.message);
+    expect(messages).toEqual([expect.stringContaining("empty board state")]);
+  });
+
   it("does not require JSON-LD on calculator title/canonical checks", () => {
     const html = `<!doctype html><html><head>
 <title>stale</title>

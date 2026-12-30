@@ -24,6 +24,7 @@ import { boardDelaySentence, useBoardDelay } from "../lib/board-delay.js";
 import type { TradeUp } from "../../../shared/types.js";
 import {
   DELAY_BANNER,
+  HERO_EMPTY_COPY,
   HERO_STILL_LOADING,
   LABEL_AFTER_FEES,
   LABEL_EXPECTED_PL,
@@ -127,9 +128,6 @@ const CARD_SKELETON_ROWS = Array.from({ length: 3 }, (_, index) => index);
 
 /** How long the hero skeleton sits before the honest slow line and Retry. */
 export const HERO_SLOW_AFTER_MS = 8_000;
-
-/** Shown when the board answered and no trade-up is eligible. */
-export const HERO_EMPTY_COPY = "No trade-ups to show right now.";
 
 export type HeroLoadPhase = "ready" | "throttled" | "error" | "slow" | "skeleton" | "empty";
 

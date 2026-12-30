@@ -50,6 +50,9 @@ function startServer(): Promise<{ server: Server; port: number }> {
       let url = (req.url ?? "/").split("?")[0];
 
       if (url.startsWith("/api/")) {
+        // Left unanswered: an empty list would bake "No trade-ups to show right now"
+        // into the first HTML. The page is captured in its loading state instead.
+        if (url === "/api/trade-ups") return;
         if (url === "/api/auth/me") {
           res.writeHead(401, { "Content-Type": "application/json" });
           res.end("{}");
@@ -113,7 +116,7 @@ async function prerenderRoute(browser: import("puppeteer").Browser, route: strin
 
   try {
     await page.goto(`http://127.0.0.1:${port}${route}`, {
-      waitUntil: "networkidle0",
+      waitUntil: "networkidle2",
       timeout: 15000,
     });
 

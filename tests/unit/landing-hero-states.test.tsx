@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { makeTradeUp } from "../helpers/fixtures.js";
-import { HERO_EMPTY_COPY, HeroProof } from "../../src/preview/pages/PreviewLanding.js";
+import { HERO_EMPTY_COPY } from "../../src/preview/lib/copy.js";
+import { HeroProof } from "../../src/preview/pages/PreviewLanding.js";
 import { pickHeroTradeUp } from "../../src/preview/lib/hero-proof.js";
 import type { TradeUp } from "../../shared/types.js";
 
