@@ -37,6 +37,28 @@ describe("Trade-Ups List API", () => {
     }
   });
 
+  it("ranks losing trade-ups by how close they are to break-even, not by a zero chance of profit", async () => {
+    const insert = async (profit: number, chance: number, worst: number) => {
+      const { rows } = await ctx.pool.query<{ id: number }>(
+        `INSERT INTO trade_ups (total_cost_cents, expected_value_cents, profit_cents, roi_percentage,
+           chance_to_profit, worst_case_cents, type, listing_status, is_theoretical, outcomes_json)
+         VALUES (1000, $1, $2, $3, $4, $5, 'milspec_restricted', 'active', false, '[]') RETURNING id`,
+        [1000 + profit, profit, profit / 10, chance, worst],
+      );
+      return Number(rows[0].id);
+    };
+    const neverProfits = await insert(-670, 0, -900);
+    const nearMiss = await insert(-10, 0.45, -300);
+    const profitable = await insert(20, 0.6, -300);
+
+    const res = await request(ctx.app)
+      .get("/api/trade-ups?type=milspec_restricted")
+      .set("X-Test-User-Id", "user_pro")
+      .set("X-Test-User-Tier", "pro");
+
+    expect(res.body.trade_ups.map((tu: { id: number }) => tu.id)).toEqual([profitable, nearMiss, neverProfits]);
+  });
+
   it("sorts by profit descending when sort=profit is requested", async () => {
     const res = await request(ctx.app)
       .get("/api/trade-ups?type=covert_knife&sort=profit")
