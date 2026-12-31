@@ -1,4 +1,5 @@
 import type pg from "pg";
+import { BOARD_DELAY_SECONDS } from "../../shared/board-delay.js";
 import { API_MAX_PER_COLLECTION_COMBO } from "./dn-diversity.js";
 import { keepListingDisjoint, loadListingIds } from "./listing-disjoint.js";
 
@@ -13,13 +14,14 @@ export const GLOBAL_STATS_CACHE_KEY = "global_stats:v2";
 export const ACTIVE_TRADE_UP_COUNT_SQL =
   "SELECT COUNT(*)::int AS total FROM trade_ups WHERE listing_status = 'active' AND is_theoretical = false";
 
-/** Profitable rows in board order, with the board's cap per collection combo. */
+/** Profitable rows a free visitor can open, in board order, with the board's cap per collection combo. */
 const PROFITABLE_CANDIDATES_SQL = `
   SELECT id FROM (
     SELECT id, trade_up_score,
       ROW_NUMBER() OVER (PARTITION BY collection_names ORDER BY trade_up_score DESC NULLS LAST, id DESC) AS combo_rank
     FROM trade_ups
     WHERE listing_status = 'active' AND is_theoretical = false AND profit_cents > 0
+      AND created_at <= NOW() - INTERVAL '${BOARD_DELAY_SECONDS} seconds'
   ) ranked
   WHERE combo_rank <= ${API_MAX_PER_COLLECTION_COMBO}
   ORDER BY trade_up_score DESC NULLS LAST, id DESC`;
@@ -27,7 +29,8 @@ const PROFITABLE_CANDIDATES_SQL = `
 /**
  * `profitable` counts trade-ups a buyer could complete side by side. Thousands of
  * profitable rows can be one listing set reshuffled, so rows that share a listing
- * count once, the way the default board shows them.
+ * count once, the way the default board shows them. The number is public, so rows
+ * still inside the free delay are not counted: a visitor could not find them.
  */
 export async function loadActiveTradeUpCounts(pool: pg.Pool): Promise<{ total: number; profitable: number }> {
   const [{ rows: [row] }, { rows: candidates }] = await Promise.all([

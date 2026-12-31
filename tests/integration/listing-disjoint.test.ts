@@ -84,6 +84,14 @@ describe("listing-disjoint board", () => {
     expect(await loadActiveTradeUpCounts(ctx.pool)).toEqual({ total: 4, profitable: 2 });
   });
 
+  it("the public profitable count leaves out trade-ups a free visitor cannot see yet", async () => {
+    await ctx.pool.query("UPDATE trade_ups SET created_at = NOW() WHERE id = $1", [ids.other]);
+    const free = await request(ctx.app).get("/api/trade-ups?per_page=12")
+      .set("X-Test-User-Id", "user_free").set("X-Test-User-Tier", "free");
+    expect(free.body.total_profitable).toBe(1);
+    expect(await loadActiveTradeUpCounts(ctx.pool)).toEqual({ total: 4, profitable: 1 });
+  });
+
   it("total_profitable_capped is false on the deduped board and on small raw lists", async () => {
     expect((await get("")).body.total_profitable_capped).toBe(false);
     const all = await get("&overlap=all&min_cost=1");
