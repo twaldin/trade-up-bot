@@ -108,8 +108,8 @@ describe("prod-like path: rewrite the file nginx serves", () => {
         expect(page).toContain("109,885");
         expect(page).toContain("4,534,582");
         expect(page).toContain("7,718");
-        expect(page).toContain("trade-ups");
-        expect(page).toContain("profitable");
+        expect(page).toContain("combinations tracked");
+        expect(page).toContain("profitable right now");
         expect(page).toContain("data points");
         expect(page).toContain("cycles analyzed");
         expect(page).not.toMatch(/<b>0<\/b>/);
@@ -219,7 +219,7 @@ describe("build bakes active hero counts from global-stats", () => {
     expect(stats.profitable_trade_ups).toBeUndefined();
     const baked = materializeHomepageFirstHtml(html, stats);
     expect(baked).not.toContain("213");
-    expect(baked).not.toContain("positive EV");
+    expect(baked).not.toContain("profitable right now");
     expect(baked).not.toContain(">1<");
     expect(baked).not.toContain("1 profitable");
   });

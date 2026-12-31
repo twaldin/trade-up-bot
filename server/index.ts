@@ -14,7 +14,7 @@ import { healthRouter } from "./routes/health.js";
 import { getGlobalStats, statusRouter } from "./routes/status.js";
 import { boardDelayRouter } from "./routes/board-delay.js";
 import { publicBoardWarmPaths, registerBoardWarmer, warmPublicBoardOnStartup } from "./routes/board-warm.js";
-import { loadActiveTradeUpCounts, tradeUpsHubDescription } from "./routes/active-trade-up-counts.js";
+import { GLOBAL_STATS_CACHE_KEY, loadActiveTradeUpCounts, tradeUpsHubDescription } from "./routes/active-trade-up-counts.js";
 import { tradeUpsRouter } from "./routes/trade-ups.js";
 import { registerTradeUpDetailRoute } from "./trade-up-share-seo.js";
 import { registerIntentRoutes } from "./intent-routes.js";
@@ -1366,6 +1366,8 @@ registerCanonicalRedirectRoutes(app);
     });
     warmPublicBoardOnStartup();
     void materializeStaticHomepage();
+    // nginx serves the file as written, so counts baked only at startup stay wrong until the next deploy.
+    setInterval(() => void materializeStaticHomepage(), 30 * 60_000).unref();
 
     // Background cache warming: pre-populate Redis with heavy COUNT queries
     // so the first user request doesn't wait 8-10s for cold PG queries.
@@ -1375,7 +1377,7 @@ registerCanonicalRedirectRoutes(app);
 
         // global-stats: COUNT(*) on 1.25M trade_ups. Shares getGlobalStats' single
         // flight with the homepage materializer that starts at the same moment.
-        if (!(await cacheGet("global_stats"))) {
+        if (!(await cacheGet(GLOBAL_STATS_CACHE_KEY))) {
           console.log("Warming cache: global-stats...");
           const t = Date.now();
           await getGlobalStats(pool);

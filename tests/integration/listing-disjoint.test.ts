@@ -3,6 +3,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import request from "supertest";
+import { loadActiveTradeUpCounts } from "../../server/routes/active-trade-up-counts.js";
 import { createTestApp, type TestContext } from "./setup.js";
 
 async function insertTradeUp(
@@ -77,6 +78,18 @@ describe("listing-disjoint board", () => {
     expect(res.body.total_profitable).toBe(2);
     const raw = await get("&overlap=all");
     expect(raw.body.total_profitable).toBe(4);
+  });
+
+  it("the public profitable count matches the board and does not count reshuffles of one listing set", async () => {
+    expect(await loadActiveTradeUpCounts(ctx.pool)).toEqual({ total: 4, profitable: 2 });
+  });
+
+  it("the public profitable count leaves out trade-ups a free visitor cannot see yet", async () => {
+    await ctx.pool.query("UPDATE trade_ups SET created_at = NOW() WHERE id = $1", [ids.other]);
+    const free = await request(ctx.app).get("/api/trade-ups?per_page=12")
+      .set("X-Test-User-Id", "user_free").set("X-Test-User-Tier", "free");
+    expect(free.body.total_profitable).toBe(1);
+    expect(await loadActiveTradeUpCounts(ctx.pool)).toEqual({ total: 4, profitable: 1 });
   });
 
   it("total_profitable_capped is false on the deduped board and on small raw lists", async () => {

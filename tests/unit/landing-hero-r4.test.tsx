@@ -124,7 +124,7 @@ describe("landing hero counts", () => {
       loading: false,
       statTiles: visibleLandingStatTiles(stats),
     });
-    expect(html).not.toContain("positive EV");
+    expect(html).not.toContain("profitable right now");
     expect(html).not.toContain(">1<");
     expect(html).not.toContain("1 profitable");
   });
@@ -133,8 +133,8 @@ describe("landing hero counts", () => {
     const html = heroHtml({
       loading: false,
       statTiles: [
-        { key: "total_trade_ups", label: "trade-ups", value: 10_001 },
-        { key: "profitable_trade_ups", label: "positive EV", value: 90_700 },
+        { key: "total_trade_ups", label: "combinations tracked", value: 10_001 },
+        { key: "profitable_trade_ups", label: "profitable right now", value: 90_700 },
         { key: "total_data_points", label: "data points", value: 2_405_119 },
       ],
     });
@@ -155,6 +155,7 @@ describe("landing hero behavior", () => {
     host?.remove();
     resetBrowseFetchState();
     vi.useRealTimers();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     globalThis.gtag = undefined;
     globalThis.tubTracking = undefined;
@@ -207,6 +208,22 @@ describe("landing hero behavior", () => {
     await act(async () => { await Promise.resolve(); await Promise.resolve(); });
     expect(host.textContent).toContain(LOAD_ERROR_COPY);
     expect(host.textContent).not.toContain(RATE_LIMIT_MANUAL_COPY);
+  });
+
+  it("opens the hero trade-up in full, and leaves the losing rows to the board peek", async () => {
+    const loser = { profit_cents: -390, expected_value_cents: 952, total_cost_cents: 1342, roi_percentage: -29.06, chance_to_profit: 0 };
+    const rows = [makeTradeUp({ id: 7 }), makeTradeUp({ id: 8, ...loser }), makeTradeUp({ id: 9, ...loser })];
+    vi.spyOn(Element.prototype, "animate").mockImplementation(() => new Animation());
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => new Response(
+      JSON.stringify(String(input).includes("/api/trade-ups?") ? { trade_ups: rows, total: 3, tier: "free" } : {}),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    )));
+    await mount(createElement(MemoryRouter, null, createElement(PreviewLanding, { stats: null })));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+
+    expect(host.querySelector(".preview-live__next a")?.getAttribute("href")).toBe("/trade-ups/7");
+    expect(host.querySelector(".preview-live")?.textContent).not.toContain("-29.1%");
+    expect(host.querySelector(".preview-peek__board")?.textContent?.match(/-29\.1%/g)).toHaveLength(2);
   });
 
   it("fires cta_click home_hero_tradeup when the hero trade-up opens", async () => {

@@ -85,8 +85,8 @@ describe("landing stats from the board + global-stats", () => {
     expect(LIVE_BOARD.trade_ups.length).toBeGreaterThan(0);
     expect(html).toContain("1,842");
     expect(html).toContain("311");
-    expect(html).toContain("trade-ups");
-    expect(html).toContain("positive EV");
+    expect(html).toContain("combinations tracked");
+    expect(html).toContain("profitable right now");
     expect(html).not.toMatch(/<b>0<\/b>/);
     expect(html).not.toContain("data points");
     expect(html).not.toContain("cycles analyzed");
@@ -156,8 +156,8 @@ describe("landing stats from the board + global-stats", () => {
   it("placeholder labels reserve the hero row and do not invent a number", () => {
     expect(LANDING_STAT_PLACEHOLDER).not.toMatch(/\d/);
     expect(landingStatPlaceholderTiles().map((tile) => tile.label)).toEqual([
-      "trade-ups",
-      "positive EV",
+      "combinations tracked",
+      "profitable right now",
       "data points",
       "cycles analyzed",
     ]);
@@ -191,7 +191,7 @@ describe("landing stats from the board + global-stats", () => {
       expect(stats.profitable_trade_ups).toBeUndefined();
       const html = renderLandingStatsHtml(stats);
       expect(html).not.toContain("213");
-      expect(html).not.toContain("positive EV");
+      expect(html).not.toContain("profitable right now");
       expect(visibleLandingStatTiles(stats)).toEqual([]);
     }
   });
@@ -206,7 +206,7 @@ describe("landing stats from the board + global-stats", () => {
     const flagFalse = landingStatsFromSources({
       board: { total: 8000, total_profitable: 7085, total_profitable_capped: false, trade_ups: [makeTradeUp()] },
     });
-    expect(renderLandingStatsHtml(flagFalse)).toContain("<b>7,085</b><span>positive EV</span>");
+    expect(renderLandingStatsHtml(flagFalse)).toContain("<b>7,085</b><span>profitable right now</span>");
     expect(renderLandingStatsHtml(flagFalse)).not.toContain("10,000+");
 
     const globalWins = landingStatsFromSources({
@@ -225,7 +225,7 @@ describe("landing stats from the board + global-stats", () => {
     });
     expect(stats.profitable_trade_ups).toBeUndefined();
     const html = renderLandingStatsHtml(stats);
-    expect(html).not.toContain("positive EV");
+    expect(html).not.toContain("profitable right now");
     expect(html).not.toContain(">1<");
     expect(html).not.toContain("1 profitable");
     expect(visibleLandingStatTiles(stats).map((tile) => tile.key)).not.toContain("profitable_trade_ups");
@@ -240,7 +240,7 @@ describe("landing stats from the board + global-stats", () => {
     expect(missed.profitable_trade_ups).toBeUndefined();
     const html = renderLandingStatsHtml(missed);
     expect(html).not.toContain("1,000");
-    expect(html).not.toContain("trade-ups");
+    expect(html).not.toContain("combinations tracked");
     expect(visibleLandingStatTiles(missed)).toEqual([]);
 
     const live = landingStatsFromSources({

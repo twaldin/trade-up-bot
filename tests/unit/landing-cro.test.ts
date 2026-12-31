@@ -225,7 +225,7 @@ describe("the rest of the page stops repeating the hero", () => {
 
 describe("live proof ends in an action", () => {
   it("links the featured card to its own page and to the board", () => {
-    expect(landing).toContain("to={`/trade-ups/${featured.id}`}");
+    expect(landing).toContain("to={`/trade-ups/${hero.id}`}");
     const liveAt = landing.indexOf("preview-live");
     const peekAt = landing.indexOf("preview-peek");
     expect(landing.slice(liveAt, peekAt)).toContain("PREVIEW_CTA_PRIMARY");

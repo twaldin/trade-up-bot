@@ -40,14 +40,16 @@ describe("tradeUpSortColumn", () => {
   });
 
   it("falls back to trade_up_score for missing, unknown, or non-string keys", () => {
-    expect(tradeUpSortColumn(undefined)).toBe("t.trade_up_score");
-    expect(tradeUpSortColumn("")).toBe("t.trade_up_score");
-    expect(tradeUpSortColumn("nope")).toBe("t.trade_up_score");
-    expect(tradeUpSortColumn("__proto__")).toBe("t.trade_up_score");
-    expect(tradeUpSortColumn("toString")).toBe("t.trade_up_score");
+    const score = tradeUpSortColumn("trade_up_score");
+    expect(score).toContain("t.trade_up_score");
+    expect(tradeUpSortColumn(undefined)).toBe(score);
+    expect(tradeUpSortColumn("")).toBe(score);
+    expect(tradeUpSortColumn("nope")).toBe(score);
+    expect(tradeUpSortColumn("__proto__")).toBe(score);
+    expect(tradeUpSortColumn("toString")).toBe(score);
     expect(canonicalSortKey("constructor")).toBe("trade_up_score");
     expect(canonicalSortKey(["profit"])).toBe("trade_up_score");
-    expect(tradeUpSortColumn(["profit"])).toBe("t.trade_up_score");
+    expect(tradeUpSortColumn(["profit"])).toBe(score);
   });
 
   it("knows every sort the preview board offers", () => {

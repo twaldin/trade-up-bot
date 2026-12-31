@@ -24,6 +24,7 @@ import { boardDelaySentence, useBoardDelay } from "../lib/board-delay.js";
 import type { TradeUp } from "../../../shared/types.js";
 import {
   DELAY_BANNER,
+  HERO_EMPTY_COPY,
   HERO_STILL_LOADING,
   LABEL_AFTER_FEES,
   LABEL_EXPECTED_PL,
@@ -127,9 +128,6 @@ const CARD_SKELETON_ROWS = Array.from({ length: 3 }, (_, index) => index);
 
 /** How long the hero skeleton sits before the honest slow line and Retry. */
 export const HERO_SLOW_AFTER_MS = 8_000;
-
-/** Shown when the board answered and no trade-up is eligible. */
-export const HERO_EMPTY_COPY = "No trade-ups to show right now.";
 
 export type HeroLoadPhase = "ready" | "throttled" | "error" | "slow" | "skeleton" | "empty";
 
@@ -524,23 +522,20 @@ export function PreviewLanding({
     });
   }, [live.total, live.totalProfitable, live.deduped, live.totalProfitableCapped, onBoardCounts]);
   const hero = pickHeroTradeUp(live.tradeUps);
-  // Wait for the hero pick so the expanded card below never swaps mid-load.
-  const rest = hero || !live.loading ? live.tradeUps.filter((tu) => tu.id !== hero?.id) : [];
-  const featured = rest[0] ?? null;
-  const collapsed = rest[1] ?? null;
-  const peek = rest.slice(2, 4);
+  // Wait for the hero pick so the cards below never swap mid-load.
+  const peek = hero || !live.loading ? live.tradeUps.filter((tu) => tu.id !== hero?.id) : [];
 
-  // Follows the featured card if the hero pick shifts it, but never overrides
-  // a card the visitor opened or closed themselves.
+  // Follows the hero if the pick shifts, but never overrides a card the
+  // visitor opened or closed themselves.
   const autoExpandedRef = useRef<number | null>(null);
   useEffect(() => {
-    if (!featured || autoExpandedRef.current === featured.id) return;
+    if (!hero || autoExpandedRef.current === hero.id) return;
     if (live.expandedId != null && live.expandedId !== autoExpandedRef.current) return;
-    autoExpandedRef.current = featured.id;
-    live.onExpand(featured.id);
-  }, [featured, live.expandedId, live.onExpand]);
+    autoExpandedRef.current = hero.id;
+    live.onExpand(hero.id);
+  }, [hero, live.expandedId, live.onExpand]);
 
-  const graphName = featured ? uniqueOutputs(featured)[0]?.skin_name ?? null : null;
+  const graphName = hero ? uniqueOutputs(hero)[0]?.skin_name ?? null : null;
   const statTiles = visibleLandingStatTiles(stats);
   const showPlaceholder = countsPending && statTiles.length === 0;
   const boardWaiting = live.loading && !hero && !live.failed && !live.throttle;
@@ -602,31 +597,28 @@ export function PreviewLanding({
         <p className="o-kicker">Live trade-up</p>
         <h2>One trade-up, fully opened</h2>
         <p className="preview-section__lede">
-          The next trade-up on the board, opened the way the board opens it: every outcome with its probability and price after fees, the expected-value walk, the share of outcomes above each P/L, and the listings to buy.
+          The top trade-up on the board, opened the way the board opens it: every outcome with its probability and price after fees, the expected-value walk, the share of outcomes above each P/L, and the listings to buy.
         </p>
-        {featured && (
+        {hero && (
           <div className="preview-live">
             <div className="preview-live__hero preview-card--expanded">
               <TradeUpCard
-                tu={featured}
-                expanded={live.expandedId === featured.id}
+                tu={hero}
+                expanded={live.expandedId === hero.id}
                 onExpand={live.onExpand}
               />
             </div>
-            {collapsed && live.expandedId !== collapsed.id && (
-              <TradeUpCard tu={collapsed} expanded={false} expandable={false} onExpand={live.onExpand} />
-            )}
           </div>
         )}
-        {live.loading && !featured && !live.failed && !live.throttle && (
+        {live.loading && !hero && !live.failed && !live.throttle && (
           <div className="preview-live__skeleton" aria-hidden="true" />
         )}
-        {!featured && (live.failed || live.throttle) && (
+        {!hero && (live.failed || live.throttle) && (
           <HeroLoadNotice phase={live.throttle ? "throttled" : "error"} onRetry={live.retry} />
         )}
-        {featured && (
+        {hero && (
           <div className="preview-toolbar preview-live__next">
-            <Link to={`/trade-ups/${featured.id}`} className="preview-btn preview-btn--lg">
+            <Link to={`/trade-ups/${hero.id}`} className="preview-btn preview-btn--lg">
               Open this trade-up
             </Link>
             <Link to="/trade-ups" className="preview-btn preview-btn--lg">

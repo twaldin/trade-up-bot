@@ -60,7 +60,7 @@ describe("landing hero with a deduped board", () => {
   for (const [label, global] of [["missing", null], ["zero", { total_trade_ups: 0, profitable_trade_ups: 0 }]] as const) {
     it(`renders no hero tiles from the deduped board when global-stats is ${label}`, async () => {
       const html = await mount(global, deduped);
-      expect(html).not.toContain("positive EV");
+      expect(html).not.toContain("profitable right now");
       expect(html).not.toMatch(/<b>213<\/b>/);
       expect(html).not.toMatch(/<b>1<\/b>/);
       expect(html).not.toContain("10,001");

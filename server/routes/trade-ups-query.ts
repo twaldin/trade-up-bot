@@ -7,7 +7,10 @@ import { execFileSync } from "node:child_process";
  */
 
 const SORT_COLUMNS: Readonly<Record<string, string>> = Object.freeze({
-  trade_up_score: "t.trade_up_score",
+  // The score multiplies ROI by the chance of profit. For a loser that is backwards:
+  // one that can never profit scores 0 and outranks every near miss. Losers rank by
+  // ROI on the same scale instead, so the closest to break-even come first.
+  trade_up_score: "CASE WHEN t.profit_cents > 0 THEN t.trade_up_score ELSE t.roi_percentage * 10 END",
   profit: "t.profit_cents",
   roi: "t.roi_percentage",
   chance: "t.chance_to_profit",

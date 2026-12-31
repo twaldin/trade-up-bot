@@ -60,8 +60,6 @@ describe("collapsed board cards invite open and Verify", () => {
     const landing = read("../../src/preview/pages/PreviewLanding.tsx");
     const peek = landing.slice(landing.indexOf("{peek.map("), landing.indexOf("preview-peek__graph"));
     expect(peek).toContain("expandable={false}");
-    const companion = landing.slice(landing.indexOf("preview-live__hero"), landing.indexOf('id="how"'));
-    expect(companion.match(/expandable=\{false\}/g)?.length).toBe(1);
   });
 
   it("styles the hint and the link from kit tokens", () => {

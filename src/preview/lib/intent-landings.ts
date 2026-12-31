@@ -293,7 +293,7 @@ function countSentence(snapshot: IntentSnapshot): string | null {
   if (snapshot.active == null || snapshot.profitable == null) return null;
   const active = snapshot.active.toLocaleString("en-US");
   const profitable = snapshot.profitable.toLocaleString("en-US");
-  return `${active} active trade-ups, ${profitable} with positive expected profit after fees.`;
+  return `${active} listing combinations tracked, ${profitable} separate trade-ups with positive expected profit after fees.`;
 }
 
 function money(cents: number): string {

@@ -10,6 +10,8 @@ export const PREVIEW_CTA_CALCULATOR = "Try the calculator";
 export const PREVIEW_CTA_NOTE = "Free to browse — no account needed.";
 /** Shown after the hero has been loading for 8s. States no board facts. */
 export const HERO_STILL_LOADING = "Still loading the live board…";
+/** Shown when the board answered and no trade-up is eligible. */
+export const HERO_EMPTY_COPY = "No trade-ups to show right now.";
 export const PREVIEW_DISCORD_HREF = "https://discord.gg/gQ8cPqBq2a";
 export const PREVIEW_GITHUB_HREF = "https://github.com/twaldin/trade-up-bot";
 

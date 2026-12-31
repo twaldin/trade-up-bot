@@ -13,8 +13,9 @@ describe("trade-ups meta counts", () => {
   it("the description number is the active-only count", () => {
     const counts = { total: 629512, profitable: 24718 };
     expect(tradeUpsHubDescription(counts)).toBe(
-      "24,718 CS2 trade-ups with positive expected profit after fees, of 629,512 live contracts.",
+      "24,718 CS2 trade-ups with positive expected profit after fees right now, from 629,512 listing combinations tracked.",
     );
+    expect(tradeUpsHubDescription({ total: 629512, profitable: 1 })).toMatch(/^1 CS2 trade-up with /);
     expect(ACTIVE_TRADE_UP_COUNT_SQL).toContain("listing_status = 'active'");
     expect(ACTIVE_TRADE_UP_COUNT_SQL).toContain("is_theoretical = false");
     expect(server).toContain("tradeUpsHubDescription(counts)");

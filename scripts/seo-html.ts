@@ -2,6 +2,7 @@ import { blogPosts } from "../src/data/blog-posts.js";
 import { escapeHtml } from "../server/seo.js";
 import { buildHomepageJsonLd } from "../shared/crawler-jsonld.js";
 import { STATIC_SEO_PAGES } from "../server/static-seo-pages.js";
+import { HERO_EMPTY_COPY } from "../src/preview/lib/copy.js";
 
 export interface ExpectedSeoRoute {
   path: string;
@@ -130,6 +131,10 @@ export function verifySeoHtml(route: ExpectedSeoRoute, file: string, html: strin
 
     if (!/application\/ld\+json/i.test(html)) {
       issues.push({ route: route.path, file, message: "missing JSON-LD script" });
+    }
+
+    if (html.includes(HERO_EMPTY_COPY)) {
+      issues.push({ route: route.path, file, message: `baked the empty board state: ${HERO_EMPTY_COPY}` });
     }
   }
 
