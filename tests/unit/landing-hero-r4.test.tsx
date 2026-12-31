@@ -213,10 +213,7 @@ describe("landing hero behavior", () => {
   it("opens the hero trade-up in full, and leaves the losing rows to the board peek", async () => {
     const loser = { profit_cents: -390, expected_value_cents: 952, total_cost_cents: 1342, roi_percentage: -29.06, chance_to_profit: 0 };
     const rows = [makeTradeUp({ id: 7 }), makeTradeUp({ id: 8, ...loser }), makeTradeUp({ id: 9, ...loser })];
-    vi.spyOn(Element.prototype, "animate").mockImplementation(() => ({
-      cancel() {}, finish() {}, play() {}, pause() {}, finished: Promise.resolve(), onfinish: null,
-      addEventListener() {}, removeEventListener() {},
-    }) as unknown as Animation);
+    vi.spyOn(Element.prototype, "animate").mockImplementation(() => new Animation());
     vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => new Response(
       JSON.stringify(String(input).includes("/api/trade-ups?") ? { trade_ups: rows, total: 3, tier: "free" } : {}),
       { status: 200, headers: { "Content-Type": "application/json" } },

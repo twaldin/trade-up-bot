@@ -50,9 +50,6 @@ function startServer(): Promise<{ server: Server; port: number }> {
       let url = (req.url ?? "/").split("?")[0];
 
       if (url.startsWith("/api/")) {
-        // Left unanswered: an empty list would bake "No trade-ups to show right now"
-        // into the first HTML. The page is captured in its loading state instead.
-        if (url === "/api/trade-ups") return;
         if (url === "/api/auth/me") {
           res.writeHead(401, { "Content-Type": "application/json" });
           res.end("{}");
@@ -107,6 +104,9 @@ async function prerenderRoute(browser: import("puppeteer").Browser, route: strin
   await page.setRequestInterception(true);
   page.on("request", (req) => {
     const url = req.url();
+    // Left unanswered: an empty list would bake "No trade-ups to show right now"
+    // into the homepage. It is captured in its loading state instead.
+    if (route === "/" && new URL(url).pathname === "/api/trade-ups") return;
     if (url.startsWith(`http://127.0.0.1:${port}`)) {
       req.continue();
     } else {
@@ -116,7 +116,9 @@ async function prerenderRoute(browser: import("puppeteer").Browser, route: strin
 
   try {
     await page.goto(`http://127.0.0.1:${port}${route}`, {
-      waitUntil: "networkidle2",
+      // The homepage keeps the one unanswered request open. Every other route starts from
+      // the homepage's markup, so it must settle fully before it is captured.
+      waitUntil: route === "/" ? "networkidle2" : "networkidle0",
       timeout: 15000,
     });
 
