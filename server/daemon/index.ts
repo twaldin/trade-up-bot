@@ -19,6 +19,7 @@ import { fork } from "node:child_process";
 import { initDb, emitEvent, getSyncMeta, setSyncMeta } from "../db.js";
 import { takeSnapshot, purgeOldSnapshots } from "../snapshot.js";
 import { initRedis, setCycleVersion, cacheSet } from "../redis.js";
+import { GLOBAL_STATS_CACHE_KEY, loadActiveTradeUpCounts } from "../routes/active-trade-up-counts.js";
 import type { TradeUp } from "../../shared/types.js";
 
 import {
@@ -836,9 +837,8 @@ export async function main() {
           (SELECT COUNT(*) FROM price_data WHERE source = 'csfloat_ref') as refs,
           (SELECT COUNT(*) FROM daemon_cycle_stats) as cycles
       `);
-      const { loadActiveTradeUpCounts } = await import("../routes/active-trade-up-counts.js");
       const activeCounts = await loadActiveTradeUpCounts(pool);
-      await cacheSet("global_stats", {
+      await cacheSet(GLOBAL_STATS_CACHE_KEY, {
         total_trade_ups: Number(stats.total_tu),
         profitable_trade_ups: Number(stats.profitable_tu ?? 0),
         active_trade_ups: activeCounts.total,

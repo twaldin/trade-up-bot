@@ -3,7 +3,7 @@ import pg from "pg";
 import fs from "fs";
 import { getSyncMeta } from "../db.js";
 import { cachedRoute, cacheGet, cacheSet } from "../redis.js";
-import { loadActiveTradeUpCounts } from "./active-trade-up-counts.js";
+import { GLOBAL_STATS_CACHE_KEY, loadActiveTradeUpCounts } from "./active-trade-up-counts.js";
 import { buildStatusData } from "./status-helpers.js";
 import { requireAdmin } from "../auth.js";
 
@@ -15,7 +15,7 @@ export const GLOBAL_STATS_BROWSER_MAX_AGE = 60;
 const globalStatsInflight = new WeakMap<pg.Pool, Promise<Record<string, number>>>();
 
 async function loadGlobalStats(pool: pg.Pool): Promise<{ data: Record<string, number>; cacheHit: boolean }> {
-  const cached = await cacheGet<Record<string, number>>("global_stats");
+  const cached = await cacheGet<Record<string, number>>(GLOBAL_STATS_CACHE_KEY);
   if (cached) return { data: cached, cacheHit: true };
 
   const pending = globalStatsInflight.get(pool);
@@ -60,7 +60,7 @@ async function queryGlobalStats(pool: pg.Pool): Promise<Record<string, number>> 
     total_cycles: parseInt(stats.cycles, 10),
   };
 
-  await cacheSet("global_stats", data, 1800).catch(() => {});
+  await cacheSet(GLOBAL_STATS_CACHE_KEY, data, 1800).catch(() => {});
 
   return data;
 }
